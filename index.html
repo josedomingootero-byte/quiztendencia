@@ -1,0 +1,112 @@
+<style>
+    :root { --primary: #003876; --bg: #f8fafc; --success: #16a34a; --error: #dc2626; }
+    .quiz-container { font-family: 'Segoe UI', sans-serif; max-width: 800px; margin: auto; border: 2px solid var(--primary); border-radius: 12px; background: white; overflow: hidden; }
+    .quiz-header { background: var(--primary); color: white; padding: 20px; text-align: center; }
+    .question-box { padding: 25px; border-bottom: 1px solid #eee; display: none; }
+    .active { display: block; }
+    .options-list { list-style: none; padding: 0; margin-top: 15px; }
+    .option-item { border: 1px solid #cbd5e1; padding: 12px; margin-bottom: 8px; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+    .option-item:hover { background: #eff6ff; }
+    .option-item.selected { background: #dbeafe; border-color: var(--primary); }
+    .btn-nav { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; float: right; margin: 15px; }
+    .input-fill { padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; width: 80%; }
+    #result-area { padding: 30px; text-align: center; display: none; }
+</style>
+
+<div class="quiz-container">
+    <div class="quiz-header"><h3 style="margin:0">IQuiz: Tendencias de la Administración Moderna</h3></div>
+    
+    <div id="q-area">
+        <div class="question-box active" data-type="choice" data-ans="b">
+            <p><strong>1. La reingeniería se diferencia del kaizen en que:</strong></p>
+            <div class="options-list">
+                <div class="option-item" data-val="a">a) La reingeniería es japonesa y el kaizen es estadounidense</div>
+                <div class="option-item" data-val="b">b) La reingeniería rediseña procesos desde cero y el kaizen los mejora de forma incremental</div>
+                <div class="option-item" data-val="c">c) El kaizen es más rápido que la reingeniería</div>
+                <div class="option-item" data-val="d">d) La reingeniería solo aplica a empresas privadas</div>
+            </div>
+        </div>
+
+        <div class="question-box" data-type="choice" data-ans="c">
+            <p><strong>2. El ciclo PHVA del MIPG (Planear-Hacer-Verificar-Actuar) refleja la filosofía de:</strong></p>
+            <div class="options-list">
+                <div class="option-item" data-val="a">a) Reingeniería</div>
+                <div class="option-item" data-val="b">b) Outsourcing</div>
+                <div class="option-item" data-val="c">c) Kaizen</div>
+                <div class="option-item" data-val="d">d) Downsizing</div>
+            </div>
+        </div>
+
+        <div class="question-box" data-type="choice" data-ans="b">
+            <p><strong>3. El outplacement es:</strong></p>
+            <div class="options-list">
+                <div class="option-item" data-val="a">a) La contratación de personal externo</div>
+                <div class="option-item" data-val="b">b) La reubicación de empleados suprimidos en nuevos empleos</div>
+                <div class="option-item" data-val="c">c) La fusión de entidades públicas</div>
+                <div class="option-item" data-val="d">d) La reducción de inventarios</div>
+            </div>
+        </div>
+
+        <div class="question-box" data-type="fill" data-ans="medicamentos">
+            <p><strong>4. El Just in Time en un hospital público se aplica principalmente en el abastecimiento de _______________ para evitar vencimientos.</strong></p>
+            <input type="text" class="input-fill" placeholder="Escriba su respuesta aquí...">
+        </div>
+    </div>
+
+    <div id="result-area"></div>
+    <button class="btn-nav" onclick="nextStep()">Siguiente Pregunta</button>
+</div>
+
+<script>
+    let currentQ = 0;
+    let score = 0;
+    const questions = document.querySelectorAll('.question-box');
+    
+    // Lógica para marcar opciones
+    document.querySelectorAll('.option-item').forEach(opt => {
+        opt.onclick = function() {
+            this.parentElement.querySelectorAll('.option-item').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+        }
+    });
+
+    function nextStep() {
+        const activeQ = questions[currentQ];
+        let userAns = "";
+
+        if(activeQ.dataset.type === "choice") {
+            const selected = activeQ.querySelector('.selected');
+            if(selected) userAns = selected.dataset.val;
+        } else {
+            userAns = activeQ.querySelector('input').value.toLowerCase().trim();
+        }
+
+        if(userAns === activeQ.dataset.ans) score++;
+
+        activeQ.classList.remove('active');
+        currentQ++;
+
+        if(currentQ < questions.length) {
+            questions[currentQ].classList.add('active');
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.querySelector('.btn-nav').style.display = "none";
+        const resultArea = document.getElementById('result-area');
+        const finalPct = (score / questions.length) * 100;
+        resultArea.style.display = "block";
+        
+        resultArea.innerHTML = `<h2>Resultado: ${finalPct}%</h2>
+        <p>Puntaje: ${score} de ${questions.length}</p>
+        <p>${finalPct >= 70 ? '✅ ¡Aprobado!' : '❌ No alcanzaste el 70%. Revisa el material.'}</p>
+        <button onclick="location.reload()" style="padding:10px; cursor:pointer">Reintentar (Intento 2)</button>`;
+    }
+</script>
+
+
+
+
+
